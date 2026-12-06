@@ -7,7 +7,7 @@ from .AnkiAudioTools import (
     getConfig,
     getDefiniteConfigPath,
 )
-from .ovrofCDN import automated_fallback_lookup, cdn_lookup
+from .ovrofCDN import cdn_lookup, fallback_lookup
 from .openrussian import openrussian_lookup
 from .resolver import DEFAULT_COVER_MAX_TOKENS, CachedLookup, resolve
 import re
@@ -24,7 +24,7 @@ class AnkiForvoAudioGenerator(QThread):
         self.audioClearOption = audioClearOption
         config = getConfig()
         self.coverMaxTokens = intOption(config, "coverHeadwordsUpToWords", DEFAULT_COVER_MAX_TOKENS)
-        self.fallback = automated_fallback_lookup if configBool("Use fallback sources") else None
+        self.fallback = fallback_lookup if configBool("Use fallback sources") else None
         # One cache for the whole run: a deck full of Russian asks about 'не'
         # dozens of times and the CDN only needs to answer once.
         self.lookup = CachedLookup(cdn_lookup)

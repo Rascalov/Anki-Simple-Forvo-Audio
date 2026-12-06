@@ -4,6 +4,7 @@
     "Remember language on a per deck basis": "False",
     "Use fallback sources": "True",
     "coverHeadwordsUpToWords": 6,
+    "Use openrussian for manual search": "True",
     "Use openrussian for automated audio insertion": "False",
     "openrussianUsername": "",
     "openrussianPassword": "",

@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased
+
+### Changed
+
+* **OpenRussian is no longer behind `Use fallback sources`.** That option now
+  only covers lingua libre. The manual search dialog has its own switch,
+  `Use openrussian for manual search` (default `True`), so turning fallbacks
+  off no longer hides OpenRussian results you configured credentials for. The
+  automated deck run is unchanged: the dialog's checkbox, defaulting to
+  `Use openrussian for automated audio insertion`.
+
 ## 2.0.0
 
 The add-on no longer scrapes forvo.com. Audio comes from the

@@ -15,12 +15,17 @@
         },
         "Use fallback sources": {
             "type": "string",
-            "description": "Set to 'True' to use external sources (lingua libre, openrussian) when the CDN has no result."
+            "description": "Set to 'True' to fall back to lingua libre when the CDN has no result. OpenRussian has its own settings below."
         },
         "coverHeadwordsUpToWords": {
             "type": "number",
             "minimum": 1,
             "description": "Longest headword that is still covered word by word by the auto-fetch."
+        },
+        "Use openrussian for manual search": {
+            "type": "string",
+            "default": "True",
+            "description": "Set to 'True' to offer OpenRussian audio in the manual search dialog when the CDN and lingua libre found nothing (Russian only; needs credentials or a session below). Independent of 'Use fallback sources'."
         },
         "Use openrussian for automated audio insertion": {
             "type": "string",
