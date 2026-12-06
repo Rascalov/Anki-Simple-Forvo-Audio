@@ -9,6 +9,7 @@ from .AnkiAudioTools import (
 )
 from .ovrofCDN import cdn_lookup, fallback_lookup
 from .openrussian import openrussian_lookup
+from .normalize import has_audio
 from .resolver import DEFAULT_COVER_MAX_TOKENS, CachedLookup, resolve
 import re
 
@@ -17,11 +18,15 @@ class AnkiForvoAudioGenerator(QThread):
     finished = pyqtSignal()
     countChanged = pyqtSignal(int)
 
-    def __init__(self, forvoAudioTargets, cards, audioClearOption, useOpenRussian=False):
+    def __init__(self, forvoAudioTargets, cards, audioClearOption, useOpenRussian=False, ignoreFieldsWithAudio=False):
         super().__init__()
         self.forvoAudioTargets = forvoAudioTargets
         self.cards = cards
         self.audioClearOption = audioClearOption
+        # Leave an audio field alone once it holds any [sound:] tag, whoever
+        # put it there. Checked before the lookup, so a rerun over a mostly
+        # finished deck costs no requests for the finished part.
+        self.ignoreFieldsWithAudio = ignoreFieldsWithAudio
         config = getConfig()
         self.coverMaxTokens = intOption(config, "coverHeadwordsUpToWords", DEFAULT_COVER_MAX_TOKENS)
         self.fallback = fallback_lookup if configBool("Use fallback sources") else None
@@ -53,6 +58,8 @@ class AnkiForvoAudioGenerator(QThread):
         changed = False
         for target in self.forvoAudioTargets:
             existingValue = note[target.targetFieldName]
+            if(self.ignoreFieldsWithAudio and has_audio(existingValue)):
+                continue
             targetValue = existingValue
             if(self.audioClearOption != AudioClearingOptions.NO_CLEAR):
                 targetValue = self.clearPreviousInput(targetValue, self.audioClearOption)

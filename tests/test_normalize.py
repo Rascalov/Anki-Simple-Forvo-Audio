@@ -6,6 +6,7 @@ from forvo_addon.normalize import (
     EXTRA,
     HEADWORD,
     clean,
+    has_audio,
     strip_bracketed,
     normalize,
     segment_field,
@@ -71,6 +72,21 @@ class TestToLines(unittest.TestCase):
         # Pasted tables wrap inside a cell. 'он\n\tприходит' is one form.
         self.assertEqual(to_lines("<div>он\n\tприходит</div>"), ["он приходит"])
         self.assertEqual(to_lines("<strong>Будущее\n\tвремя:</strong>"), ["Будущее время:"])
+
+
+class TestHasAudio(unittest.TestCase):
+    def test_a_sound_tag_counts(self):
+        self.assertTrue(has_audio("слово[sound:слово-1.mp3]"))
+
+    def test_text_only_does_not(self):
+        self.assertFalse(has_audio("слово <b>bold</b>"))
+
+    def test_empty_and_none_do_not(self):
+        self.assertFalse(has_audio(""))
+        self.assertFalse(has_audio(None))
+
+    def test_an_empty_sound_tag_does_not(self):
+        self.assertFalse(has_audio("[sound:]"))
 
 
 class TestStripBracketed(unittest.TestCase):

@@ -114,6 +114,11 @@ def uses_stress_marks(language):
     return code in ("ru", "uk", "be", "bg", "mk", "sr", "rue")
 
 
+def has_audio(field):
+    """True when an Anki field already holds a [sound:...] tag."""
+    return any(match.group(0) != "[sound:]" for match in SOUND_TAG_RE.finditer(field or ""))
+
+
 def to_lines(field):
     """Anki field HTML -> visual lines, sound tags and markup removed."""
     text = SOUND_TAG_RE.sub(" ", field)

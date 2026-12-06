@@ -150,18 +150,18 @@ class AutoForvoTts(QDialog):
 
     def setupUi(self, Dialog):
         Dialog.setObjectName("Dialog")
-        Dialog.resize(505, 450) #100 
+        Dialog.resize(505, 472)
         Dialog.setBaseSize(QSize(0, 0))
         Dialog.setToolTip("")
         #progressbar
         self.progressBarAudio = QProgressBar(Dialog)
         self.progressBarAudio.setEnabled(True)
-        self.progressBarAudio.setGeometry(QRect(150, 390, 191, 23))
+        self.progressBarAudio.setGeometry(QRect(150, 412, 191, 23))
         self.progressBarAudio.setProperty("value", 0)
         self.progressBarAudio.setObjectName("progressBarAudio")       
         #progressbar label
         self.labelProgrssbarDialog = QLabel(Dialog)
-        self.labelProgrssbarDialog.setGeometry(QRect(0, 420, 505, 20))
+        self.labelProgrssbarDialog.setGeometry(QRect(0, 442, 505, 20))
         self.labelProgrssbarDialog.setObjectName("labelProgrssbarDialog")
         self.labelProgrssbarDialog.setAlignment(Qt.AlignmentFlag.AlignCenter)
         
@@ -173,7 +173,7 @@ class AutoForvoTts(QDialog):
         self.lblSelectDeck.setObjectName("lblSelectDeck")
         #start button
         self.pushButtonStart = QPushButton(Dialog)
-        self.pushButtonStart.setGeometry(QRect(195, 350, 90, 28))
+        self.pushButtonStart.setGeometry(QRect(195, 372, 90, 28))
         self.pushButtonStart.setObjectName("pushButtonStart")
         # The deck box is a line edit now, and enter in a dialog fires the
         # default button. Starting a whole deck run by accident is not on.
@@ -189,15 +189,22 @@ class AutoForvoTts(QDialog):
         self.checkBoxOpenRussian.setChecked(configBool("Use openrussian for automated audio insertion"))
         self.checkBoxOpenRussian.setObjectName("checkBoxOpenRussian")
 
+        #optional checkbox: leave audio fields that already hold audio alone
+        self.checkBoxIgnoreExistingAudio = QCheckBox(Dialog)
+        self.checkBoxIgnoreExistingAudio.setGeometry(QRect(22, 272, 300, 21))
+        self.checkBoxIgnoreExistingAudio.setChecked(False)
+        self.checkBoxIgnoreExistingAudio.setObjectName("checkBoxIgnoreExistingAudio")
+        self.checkBoxIgnoreExistingAudio.toggled.connect(self.onIgnoreExistingAudioToggled)
+
         #optional checkbox clear previous input
         self.checkBoxClearPreviousInput = QCheckBox(Dialog)
-        self.checkBoxClearPreviousInput.setGeometry(QRect(22, 272, 241, 21))
+        self.checkBoxClearPreviousInput.setGeometry(QRect(22, 294, 241, 21))
         self.checkBoxClearPreviousInput.setChecked(False)
         self.checkBoxClearPreviousInput.setObjectName("checkBoxClearPreviousInput")
 
         #additional Radio button options for clearing previous audio
         self.clearOptionsContainerWidget = QWidget(Dialog)
-        self.clearOptionsContainerWidget.setGeometry(QRect(32, 292, 441, 34))
+        self.clearOptionsContainerWidget.setGeometry(QRect(32, 314, 441, 34))
         self.clearOptionsContainerLayout = QHBoxLayout(self.clearOptionsContainerWidget)
         self.clearOptionsContainerLayout.setSpacing(6)
         self.radiobtnClearAllText = QRadioButton()
@@ -304,6 +311,8 @@ class AutoForvoTts(QDialog):
         self.checkBoxClearPreviousInput.setText(_translate("Dialog", "Clear Previous Audio Field Input (?*)"))
         self.checkBoxOpenRussian.setToolTip(_translate("Dialog", "When the CDN has no recording for a word or sentence, generate the missing audio with OpenRussian (Russian only)"))
         self.checkBoxOpenRussian.setText(_translate("Dialog", "Use OpenRussian for missing audio (Russian only)"))
+        self.checkBoxIgnoreExistingAudio.setToolTip(_translate("Dialog", "Skip audio fields that already contain a [sound:] tag; empty audio fields on the same card are still filled"))
+        self.checkBoxIgnoreExistingAudio.setText(_translate("Dialog", "Ignore cards with audio"))
         self.lblScrollField.setText(_translate("Dialog", "Field:"))
         self.lblScrollLanguage.setText(_translate("Dialog", "Language:"))
         self.lblTargetField.setText(_translate("Dialog", "Audio Field:"))
@@ -357,7 +366,13 @@ class AutoForvoTts(QDialog):
                 clearOption = AudioClearingOptions.AUDIO_CLEAR
 
         #new thread to scrape audios with
-        self.audioGenerator = AnkiForvoAudioGenerator(AnkiAudioTargets, self.cards, clearOption, self.checkBoxOpenRussian.isChecked())
+        self.audioGenerator = AnkiForvoAudioGenerator(
+            AnkiAudioTargets,
+            self.cards,
+            clearOption,
+            self.checkBoxOpenRussian.isChecked(),
+            self.checkBoxIgnoreExistingAudio.isChecked(),
+        )
         self.audioGenerator.countChanged.connect(self.onProgressChanged)
         self.audioGenerator.finished.connect(self.finishTheScraping)
         self.audioGenerator.start()
@@ -388,7 +403,9 @@ class AutoForvoTts(QDialog):
         self.comboBoxDeckSelection.setEnabled(state)
         self.scrollAreaFields.setEnabled(state)
         self.checkBoxAllCheckBoxes.setEnabled(state)
-        self.checkBoxClearPreviousInput.setEnabled(state)
+        self.checkBoxIgnoreExistingAudio.setEnabled(state)
+        # Clearing is meaningless while existing audio is being ignored.
+        self.checkBoxClearPreviousInput.setEnabled(state and not self.checkBoxIgnoreExistingAudio.isChecked())
         self.checkBoxOpenRussian.setEnabled(state)
         if(self.checkBoxClearPreviousInput.isChecked()):
             self.clearOptionsContainerWidget.setEnabled(state)
@@ -396,6 +413,13 @@ class AutoForvoTts(QDialog):
     def onProgressChanged(self, value):
         self.progressBarAudio.setValue(value)
         self.labelProgrssbarDialog.setText("Added Audio to card: " + str(value) + "/" + str(len(self.cards)))
+
+    def onIgnoreExistingAudioToggled(self, checked):
+        """Ignoring existing audio and clearing it contradict each other, so
+        ticking the one unticks and locks the other."""
+        if(checked):
+            self.checkBoxClearPreviousInput.setChecked(False)
+        self.checkBoxClearPreviousInput.setEnabled(not checked)
 
     def setClearOptions(self, state):
         self.clearOptionsContainerWidget.setEnabled(state)

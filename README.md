@@ -58,6 +58,12 @@ You can find it in `tools>Add Forvo TTS to deck` <br>
 It takes in a deck and, depending on the fields you select, downloads audios from the CDN.<br>
 It can save you some time and effort on large decks
 
+Tick **"Ignore cards with audio"** to rerun over a deck without touching what
+is already done: an audio field that already holds a `[sound:]` tag is
+skipped (no lookups, no changes), while empty audio fields are still filled.
+It cannot be combined with "Clear Previous Audio Field Input", which is
+locked while it is ticked.
+
 ![Generator Gif SHould be here](/githubAssets/AutoGenerator.gif)
 
 ### How a field is read

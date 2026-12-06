@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+### Added
+
+* **"Ignore cards with audio" checkbox in the auto-fetch dialog.** Audio
+  fields that already contain a `[sound:]` tag are skipped before any lookup,
+  so rerunning over a mostly finished deck leaves those fields alone and costs
+  no requests for them. Works per audio field: an empty audio field on the
+  same note is still filled. Ticking it unticks and locks "Clear Previous
+  Audio Field Input".
+
 ### Changed
 
 * **OpenRussian is no longer behind `Use fallback sources`.** That option now

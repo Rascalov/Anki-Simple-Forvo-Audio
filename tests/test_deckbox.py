@@ -211,5 +211,30 @@ class TestEmptyDeck(DeckBoxTest):
         self.assertEqual(len(MODALS), 1)
 
 
+class TestIgnoreExistingAudio(DeckBoxTest):
+    def test_it_starts_unticked(self):
+        self.assertFalse(self.dialog.checkBoxIgnoreExistingAudio.isChecked())
+        self.assertTrue(self.dialog.checkBoxClearPreviousInput.isEnabled())
+
+    def test_ticking_it_unticks_and_locks_clearing(self):
+        self.dialog.checkBoxClearPreviousInput.setChecked(True)
+        self.dialog.checkBoxIgnoreExistingAudio.setChecked(True)
+        self.assertFalse(self.dialog.checkBoxClearPreviousInput.isChecked())
+        self.assertFalse(self.dialog.checkBoxClearPreviousInput.isEnabled())
+        self.assertFalse(self.dialog.clearOptionsContainerWidget.isEnabled())
+
+    def test_unticking_it_frees_clearing_again(self):
+        self.dialog.checkBoxIgnoreExistingAudio.setChecked(True)
+        self.dialog.checkBoxIgnoreExistingAudio.setChecked(False)
+        self.assertTrue(self.dialog.checkBoxClearPreviousInput.isEnabled())
+
+    def test_a_finished_run_keeps_clearing_locked(self):
+        self.dialog.checkBoxIgnoreExistingAudio.setChecked(True)
+        self.dialog.changeMutableState(False)
+        self.dialog.changeMutableState(True)
+        self.assertTrue(self.dialog.checkBoxIgnoreExistingAudio.isEnabled())
+        self.assertFalse(self.dialog.checkBoxClearPreviousInput.isEnabled())
+
+
 if __name__ == "__main__":
     unittest.main()
